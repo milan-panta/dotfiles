@@ -50,6 +50,22 @@ vim.api.nvim_create_autocmd({ "VimResized" }, {
   end,
 })
 
+-- Help and man pages open beside the code instead of above it when there's room. Only on the
+-- window's first page, so moving it afterwards sticks.
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("doc_split"),
+  pattern = { "help", "man" },
+  callback = function()
+    if vim.w.doc_split_placed or vim.fn.win_gettype() ~= "" then
+      return
+    end
+    vim.w.doc_split_placed = true
+    if #vim.api.nvim_tabpage_list_wins(0) > 1 and require("config.split").wide() then
+      vim.cmd.wincmd("L")
+    end
+  end,
+})
+
 -- jump to last cursor position when reopening a file (mark " stores the position)
 vim.api.nvim_create_autocmd("BufReadPost", {
   group = augroup("last_loc"),

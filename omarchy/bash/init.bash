@@ -106,6 +106,9 @@ if command -v mise >/dev/null; then
   }
 fi
 
+# ~/.bashrc only needs the tool paths above before it execs fish.
+[[ ${__fish_handoff-} ]] && return 0
+
 # --- zoxide ----------------------------------------------------------------------------
 
 if __zoxide_bin=$(command -v zoxide); then

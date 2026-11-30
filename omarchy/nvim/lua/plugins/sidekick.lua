@@ -36,6 +36,17 @@ return {
           width = 0,
           height = 0,
         },
+        -- The CLI splits the current window: to the right when that window is wide, below when
+        -- it is narrow. Decided again each time it is shown, so it follows resizes.
+        config = function(terminal)
+          local open_win = terminal.open_win
+          function terminal:open_win()
+            if not self:is_open() then
+              self.opts.layout = require("config.split").wide(0) and "right" or "bottom"
+            end
+            return open_win(self)
+          end
+        end,
       },
     },
     nes = { enabled = false },

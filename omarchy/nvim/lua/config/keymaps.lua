@@ -101,11 +101,13 @@ local function tmux_pane_exists(pane_id)
   return result.code == 0 and result.stdout and vim.trim(result.stdout) == "0"
 end
 
--- Run cmd in a tmux pane split to the right of Neovim. The pane is reused (interrupting whatever
--- it was running) until closed, even after being moved to another window.
+-- Run cmd in a tmux pane split to the right of Neovim, or below it when Neovim's pane is narrow.
+-- The pane is reused (interrupting whatever it was running) until closed, even after being moved
+-- to another window.
 local function run_in_pane(cmd)
+  local wide = require("config.split").wide()
   if not vim.env.TMUX then
-    vim.cmd("botright vsplit")
+    vim.cmd(wide and "botright vsplit" or "botright split")
     vim.cmd.terminal(cmd)
     vim.cmd.startinsert()
     return
@@ -113,11 +115,26 @@ local function run_in_pane(cmd)
 
   if tmux_pane_exists(output_pane_id) then
     vim.system({ "tmux", "send-keys", "-t", output_pane_id, "C-c" }):wait()
+    -- C-c doesn't exit REPLs like ghci, which would then eat cmd, so also kill the shell's children.
+    local shell_pid = vim.system({ "tmux", "display-message", "-p", "-t", output_pane_id, "#{pane_pid}" }):wait().stdout
+    vim.system({ "pkill", "-P", vim.trim(shell_pid or "") }):wait()
     vim.system({ "tmux", "send-keys", "-t", output_pane_id, cmd, "Enter" })
     return
   end
 
-  local split = { "tmux", "split-window", "-h", "-d", "-l", "40%", "-P", "-F", "#{pane_id}", "-c", vim.fn.getcwd() }
+  local split = {
+    "tmux",
+    "split-window",
+    wide and "-h" or "-v",
+    "-d",
+    "-l",
+    "40%",
+    "-P",
+    "-F",
+    "#{pane_id}",
+    "-c",
+    vim.fn.getcwd(),
+  }
   if vim.env.TMUX_PANE then
     vim.list_extend(split, { "-t", vim.env.TMUX_PANE })
   end

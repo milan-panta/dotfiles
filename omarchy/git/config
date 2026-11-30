@@ -3,8 +3,7 @@
 [core]
 	pager = delta
 	editor = nvim
-	fsmonitor = true
-	untrackedCache = true # with fsmonitor, status skips rescanning for untracked files
+	untrackedCache = true # status skips rescanning unchanged directories for untracked files
 
 [interactive]
 	diffFilter = delta --color-only

@@ -79,6 +79,16 @@ return {
   opts = {
     status = { virtual_text = false },
     output = { open_on_run = true },
+    -- Below the code, or right of it when Neovim is wide (a short bottom strip shows little).
+    output_panel = {
+      open = function()
+        if require("config.split").wide() then
+          vim.cmd("botright vsplit | vertical resize " .. math.floor(vim.o.columns * 0.4))
+        else
+          vim.cmd("botright split | resize 15")
+        end
+      end,
+    },
     icons = { test = "▶" },
     consumers = {
       -- The client otherwise waits for the first run or summary call to discover tests.

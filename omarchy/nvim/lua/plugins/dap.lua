@@ -7,6 +7,8 @@ local dap_icons = {
   LogPoint = ".>",
 }
 
+local dap_view_position -- where its panel went, kept while it is open
+
 return {
   "mfussenegger/nvim-dap",
   dependencies = {
@@ -107,7 +109,28 @@ return {
         default_section = "scopes",
         controls = { enabled = true },
       },
-      windows = { size = 0.3, position = "below", terminal = { position = "right", size = 0.4 } },
+      windows = {
+        size = 0.3,
+        -- Right of the code on a wide screen, below it on a narrow one. dap-view asks again on
+        -- every resize, so the choice holds while any of its windows are open.
+        position = function()
+          local state = require("dap-view.state")
+          local open = function(win)
+            return win and vim.api.nvim_win_is_valid(win)
+          end
+          if not (dap_view_position and (open(state.winnr) or open(state.term_winnr))) then
+            dap_view_position = require("config.split").wide() and "right" or "below"
+          end
+          return dap_view_position
+        end,
+        -- The program's terminal shares the panel, along its long side.
+        terminal = {
+          position = function(panel)
+            return panel == "right" and "below" or "right"
+          end,
+          size = 0.4,
+        },
+      },
       virtual_text = { enabled = true },
       switchbuf = "useopen,uselast",
     })

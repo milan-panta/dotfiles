@@ -12,5 +12,5 @@ hl.env("STEAM_FORCE_DESKTOPUI_SCALING", tostring(external_4k_scale))
 -- Keep hot-plugged displays on the catch-all rule to avoid that destructive
 -- output replacement path. Use 2x for the 27-inch 4K panel, then override only
 -- the permanently attached laptop panel with its comfortable 1.5x scale.
-hl.monitor({ output = "", mode = "preferred", position = "1280x0", scale = 2 })
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 1.5 })
+hl.monitor({ output = "", mode = "preferred", position = "0x0", scale = 2 })
+hl.monitor({ output = "eDP-1", mode = "preferred", position = "325x1080", scale = 1.5 })

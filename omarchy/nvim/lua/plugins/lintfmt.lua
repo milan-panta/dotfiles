@@ -65,6 +65,7 @@ return {
       local tools = require("config.tools")
       local lint = require("lint")
       lint.linters_by_ft = tools.linters_by_ft
+      lint.linters.mars = require("config.mips").linter
 
       vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost" }, {
         group = vim.api.nvim_create_augroup("nvim_lint", { clear = true }),

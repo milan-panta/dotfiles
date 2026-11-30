@@ -111,6 +111,13 @@ M.system_servers = {
     -- even when Mason has prepended its own bin directory to Neovim's PATH.
     cmd_env = { PATH = ghcup_bin .. ":" .. (vim.env.PATH or "") },
   },
+  -- In-process server for MARS-dialect MIPS (config/mips.lua)
+  mips_ls = {
+    cmd = function(dispatchers)
+      return require("config.mips").lsp_cmd(dispatchers)
+    end,
+    filetypes = { "mips" },
+  },
 }
 
 M.formatters_by_ft = {
@@ -134,6 +141,7 @@ M.formatters_by_ft = {
 
 M.linters_by_ft = {
   go = { "golangcilint" },
+  mips = { "mars" }, -- MARS assemble-only (config/mips.lua)
   python = { "ruff" }, -- reads the project's [tool.ruff] settings
 }
 

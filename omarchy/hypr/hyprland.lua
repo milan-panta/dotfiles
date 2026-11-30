@@ -41,3 +41,15 @@ o.window({ class = "^mirror$" }, {
 
 -- qalc calculator (Super+Ctrl+Q): float centered, portrait like a calculator app
 o.window({ class = "^org.omarchy.qalc$" }, { float = true, center = true, size = { 380, 600 } })
+
+-- Put ~/.local/bin ahead of Omarchy's bin dir so personal wrappers win, e.g.
+-- ~/.local/bin/omarchy-agent, which starts Claude in bypassPermissions (Super+`).
+do
+  local home = os.getenv("HOME")
+  local first = { home .. "/.local/bin", (os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/bin" }
+  local path = { first[1], first[2] }
+  for entry in (os.getenv("PATH") or "/usr/local/bin:/usr/bin"):gmatch("[^:]+") do
+    if entry ~= first[1] and entry ~= first[2] then table.insert(path, entry) end
+  end
+  hl.env("PATH", table.concat(path, ":"))
+end
